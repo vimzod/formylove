@@ -496,10 +496,25 @@ footer { animation:enter 1.1s ease-out .7s both; }
 @keyframes pillglow { 0%,100%{box-shadow:0 0 0 rgba(255,255,255,0)} 50%{box-shadow:0 0 14px rgba(255,255,255,.22)} }
 @keyframes enter { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 
+
+.heart-rain { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+.heart-rain svg { position:absolute; top:-30px; left:var(--x); width:var(--s); height:var(--s); opacity:0; will-change:transform,opacity; animation:rainfall var(--d) linear var(--delay) infinite; }
+@keyframes rainfall {
+ 0% { opacity:0; transform:translate(0,0); }
+ 8% { opacity:var(--o); }
+ 25% { transform:translate(calc(var(--w) * .5), 28vh); }
+ 50% { transform:translate(calc(var(--w) * -1), 56vh); }
+ 75% { transform:translate(calc(var(--w) * .6), 84vh); }
+ 92% { opacity:var(--o); }
+ 100% { opacity:0; transform:translate(0, 112vh); }
+}
+
 @media (prefers-reduced-motion:reduce) {
+ .heart-rain { display:none !important; }
  *,*::before,*::after { animation:none !important;transition:none !important;scroll-behavior:auto !important; }
 }
 @media print {
+ .heart-rain { display:none !important; }
  * { print-color-adjust:exact;-webkit-print-color-adjust:exact;animation:none !important; }
  .ambient {display:none;}
 }
@@ -767,6 +782,8 @@ footer { animation:enter 1.1s ease-out .7s both; }
         totalEl.hidden = years < 1;
         if (years >= 1) setText(totalEl, "всего " + daysText(totalDays));
 
+        setRain(date === 20 || previewRain);
+
         if (date === 20) {
           // Keep the festive message as the only content of this section.
           anniversaryLabel.hidden = true;
@@ -791,6 +808,38 @@ footer { animation:enter 1.1s ease-out .7s both; }
           remainingEl.dataset.state = "countdown";
           setText(remainingEl, daysText(remaining));
         }
+      }
+
+      var rain = null;
+      var previewRain = /[?&](hearts|rain)=1/.test(location.search);
+      function setRain(on) {
+        if (!on) { if (rain) { rain.remove(); rain = null; } return; }
+        if (rain) return;
+        rain = document.createElement("div");
+        rain.className = "heart-rain";
+        rain.setAttribute("aria-hidden", "true");
+        var ns = "http://www.w3.org/2000/svg";
+        var count = window.innerWidth < 600 ? 22 : 34;
+        for (var i = 0; i < count; i++) {
+          var black = i % 2 === 0;
+          var svg = document.createElementNS(ns, "svg");
+          svg.setAttribute("viewBox", "-14 -15 28 28");
+          var path = document.createElementNS(ns, "path");
+          path.setAttribute("d", "M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z");
+          path.setAttribute("fill", black ? "#111" : "#fff");
+          path.setAttribute("stroke", black ? "#fff" : "#111");
+          path.setAttribute("stroke-width", black ? "1.6" : "2");
+          svg.appendChild(path);
+          var dur = 9 + Math.random() * 7;
+          svg.style.setProperty("--x", (Math.random() * 96).toFixed(1) + "%");
+          svg.style.setProperty("--s", (12 + Math.random() * 12).toFixed(1) + "px");
+          svg.style.setProperty("--d", dur.toFixed(2) + "s");
+          svg.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
+          svg.style.setProperty("--w", (10 + Math.random() * 22).toFixed(1) + "px");
+          svg.style.setProperty("--o", (0.6 + Math.random() * 0.35).toFixed(2));
+          rain.appendChild(svg);
+        }
+        document.body.appendChild(rain);
       }
 
       var timer;
