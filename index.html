@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="only light">
+<meta name="darkreader-lock">
 <meta name="theme-color" content="#101010">
 <title>Для тебя 🖤🤍</title>
 <link rel="icon" href="data:,">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: dark; background: #101010; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:root, body { color-scheme: only light; }
+html { color-scheme: only light; background: #101010; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
  margin: 0;
  min-height: 100vh;
@@ -181,7 +184,6 @@ h1 {
  height:auto;
  left:13%;
  bottom:8.5%;
- mix-blend-mode:multiply;
 }
 .bat { position:absolute; width:17%; height:auto; aspect-ratio:76/35; color:#111; animation:bob 5s ease-in-out infinite; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
 .bat-left { left:-1%; top:15%; }
