@@ -1341,7 +1341,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
  window.loveHaptic=function(action){
    try{
      if(canVibrate){
-       navigator.vibrate(15);
+       navigator.vibrate(action==="merge"?[28,130,18,520,28,130,18,520,28,130,18]:15);
        return;
      }
      if(!useSwitch)return;
