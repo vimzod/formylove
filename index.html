@@ -81,6 +81,9 @@ svg { display:block; }
 .crest .c-pair { animation:cbeat 4.5s ease-in-out infinite; }
 .crest .spark { animation:ctwinkle 5s ease-in-out infinite; }
 .crest .spark.delay { animation-delay:-2.5s; }
+.crest .c-star { transform-box:view-box; transform-origin:0 0; --dir:-1; animation-name:cdrift; animation-duration:5s; }
+.crest .c-star.c-right { --dir:1; }
+@keyframes cdrift { 0%,100%{opacity:.45;transform:translate(calc(var(--dir) * -5px),3px) scale(.9)} 50%{opacity:1;transform:translate(calc(var(--dir) * 5px),-3px) scale(1.05)} }
 @keyframes cbat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
 @keyframes cheart { 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.08);opacity:1} }
 @keyframes cbeat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1.5px) scale(1.05)} }
@@ -688,8 +691,8 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 
 <g transform="translate(14 40) scale(.42)"><path class="c-heart" d="M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z" fill="#fff"/></g>
 <use class="c-bat" href="#bat" x="44" y="0" width="52" height="24" color="#f2f2f2"/>
-<use class="spark c-star" href="#star" x="10" y="10" width="12" height="12" color="#fff"/>
-<use class="spark delay c-star" href="#star" x="58" y="54" width="6" height="6" color="#ccc"/>
+<g transform="translate(16 16)"><use class="spark c-star" href="#star" x="-6" y="-6" width="12" height="12" color="#fff"/></g>
+<g transform="translate(61 57)"><use class="spark delay c-star" href="#star" x="-3" y="-3" width="6" height="6" color="#ccc"/></g>
 <g fill="none" stroke="#eee" stroke-width="1.3" stroke-linecap="round">
 <path d="M274 40H178"/><circle cx="178" cy="40" r="2" fill="#eee" stroke="none"/>
 <path d="M254 46H196" stroke="#8a8a8a" stroke-width="1"/>
@@ -697,8 +700,8 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 
 <g transform="translate(286 40) scale(.42)"><path class="c-heart c-late" d="M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z" fill="#0b0b0b" stroke="#fff" stroke-width="3.2"/></g>
 <use class="c-bat c-bat2" href="#bat" x="204" y="0" width="52" height="24" color="#f2f2f2"/>
-<use class="spark delay c-star" href="#star" x="278" y="10" width="12" height="12" color="#fff"/>
-<use class="spark c-star" href="#star" x="236" y="54" width="6" height="6" color="#ccc"/>
+<g transform="translate(284 16)"><use class="spark delay c-star c-right" href="#star" x="-6" y="-6" width="12" height="12" color="#fff"/></g>
+<g transform="translate(239 57)"><use class="spark c-star c-right" href="#star" x="-3" y="-3" width="6" height="6" color="#ccc"/></g>
 <g transform="translate(150 39) scale(1.1)"><g class="c-pair">
 <g class="half right"><g transform="translate(8 2) scale(1.05)"><path d="M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z" fill="#0b0b0b" stroke="#fff" stroke-width="1.8"/></g></g>
 <g class="half left"><g transform="translate(-8 -1) scale(1.05)"><path d="M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z" fill="#fff" stroke="#0b0b0b" stroke-width="2.2"/></g></g>
