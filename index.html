@@ -624,16 +624,18 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .newyear-banner {
  position:relative;display:block;
  margin:5px 0 0;padding:9px 16px 8px;
- background:linear-gradient(100deg,#171717,#292929 50%,#171717);
- border:1px solid #aaa;border-bottom:0;color:#fff;
+ background:#0b0b0b;
+ border:1px solid #0b0b0b;border-bottom:0;color:#fff;
  font-family:Georgia,"Times New Roman","Liberation Serif",serif;
- font-size:clamp(16px,4.6vw,21px);line-height:1.3;text-align:center;
+ font-size:clamp(14px,4.15vw,21px);line-height:1.3;text-align:center;white-space:nowrap;
  animation:newyearIn 1.4s ease-out .25s both;
  min-width:0;
 }
-.newyear-banner::before { content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.22);pointer-events:none; }
+.newyear-banner::before { content:"";position:absolute;inset:4px;border:1px solid #777;pointer-events:none; }
 .newyear-text { position:relative;display:inline;font-style:italic;min-width:0;max-width:100%;text-wrap:balance; }
-.newyear-hearts { white-space:nowrap;display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-style:normal;font-size:14px;line-height:1; }
+.newyear-hearts { white-space:nowrap;display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;font-style:normal;font-size:.78em;line-height:1; }
+.newyear-hearts .emoji { display:inline-block;font-style:normal;animation:bob 4s ease-in-out infinite; }
+.newyear-hearts .emoji:last-child { filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }
 .newyear-hearts svg { width:32px;height:18px;display:block;transform:none; }
 
 .newyear-accent { display:inline-block;vertical-align:middle;width:15px;height:15px;margin:0 5px 2px;color:#eee; flex:none; }
@@ -651,9 +653,9 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 }
 @keyframes snowSway { from{transform:translate3d(calc(var(--w) * -1),0,0)} to{transform:translate3d(var(--w),0,0)} }
 @media (max-width:359px) {
- .newyear-banner { padding:9px 16px;font-size:15px; }
+ .newyear-banner { padding:9px 10px;font-size:13px; }
  .newyear-accent { margin:0 2px 2px; }
- .newyear-hearts { font-size:12px;margin-left:4px; }
+ .newyear-hearts { margin-left:4px;gap:3px; }
  .newyear-hearts svg { width:27px;height:16px; }
  .newyear-accent { width:14px;height:14px; }
 }
@@ -1480,23 +1482,13 @@ document.addEventListener("selectionchange",function(){var s=window.getSelection
    var hearts=document.createElement("span");
    hearts.className="newyear-hearts";
    hearts.setAttribute("aria-hidden","true");
-   var pair=document.createElementNS(NS,"svg");
-   pair.setAttribute("viewBox","-14 -15 52 29");
-   pair.setAttribute("width","34");
-   pair.setAttribute("height","19");
-   pair.setAttribute("aria-hidden","true");
-   ["#080808","#ffffff"].forEach(function(color,i) {
-     var g=document.createElementNS(NS,"g");
-     g.setAttribute("transform","translate("+(i*24)+" 0) scale(.95)");
-     var path=document.createElementNS(NS,"path");
-     path.setAttribute("d","M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z");
-     path.setAttribute("fill",color);
-     path.setAttribute("stroke","#fff");
-     path.setAttribute("stroke-width","1.6");
-     path.setAttribute("stroke-linejoin","round");
-     g.appendChild(path);pair.appendChild(g);
+   ["🤍","🖤"].forEach(function(ch,k){
+     var e=document.createElement("span");
+     e.className="emoji";
+     if(k===1)e.style.animationDelay="-2s";
+     e.textContent=ch;
+     hearts.appendChild(e);
    });
-   hearts.appendChild(pair);
    text.appendChild(hearts);
    banner.appendChild(accent);
    banner.appendChild(text);
