@@ -759,7 +759,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
   <g transform="translate(58 66) scale(0.26)"><path class="hparticle" style="animation-delay:-2.3s" d="M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z" fill="#fff" stroke="#111" stroke-width="3"/></g>
  </g>
 </svg>
-<svg class="arch-stars" preserveAspectRatio="none" viewBox="0 -70 340 444" aria-hidden="true" focusable="false">
+<svg class="arch-stars on" preserveAspectRatio="none" viewBox="0 -70 340 444" aria-hidden="true" focusable="false">
  <g transform="translate(170 -9) scale(0.65)"><g class="arch-star-wrap" style="--sd:0.00s"><path class="arch-star" style="--td:-0.00s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#111" stroke="#111" stroke-width=".5" stroke-linejoin="round"/></g></g>
  <g transform="translate(137 3) scale(0.4)"><g class="arch-star-wrap" style="--sd:0.09s"><path class="arch-star" style="--td:-0.43s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></g></g>
  <g transform="translate(203 3) scale(0.4)"><g class="arch-star-wrap" style="--sd:0.18s"><path class="arch-star" style="--td:-0.86s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#111" stroke="#111" stroke-width=".5" stroke-linejoin="round"/></g></g>
@@ -770,7 +770,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
  <g transform="translate(143 55) scale(0.43)"><g class="arch-star-wrap" style="--sd:0.63s"><path class="arch-star" style="--td:-3.01s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></g></g>
  <g transform="translate(197 55) scale(0.5)"><g class="arch-star-wrap" style="--sd:0.72s"><path class="arch-star" style="--td:-3.44s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#111" stroke="#111" stroke-width=".5" stroke-linejoin="round"/></g></g>
 </svg>
-<button type="button" class="diamond-hit" aria-label="Зажечь или погасить звёзды над котятами" aria-pressed="false"></button>
+
 <button type="button" class="pair-hit arch-hit" aria-label="Соединить сердечки"></button>
 <button type="button" class="pet-hit black" aria-label="Погладить чёрного котёнка"></button><button type="button" class="pet-hit white" aria-label="Погладить белого котёнка"></button>
 <svg class="icon bat bat-left" aria-hidden="true" focusable="false" ><use href="#bat"/></svg>
@@ -1201,16 +1201,9 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
  activateOnKey(garland);
 
  // 2. Stars inside the arch.
- var diamond = document.querySelector(".diamond-hit");
- var archStars = document.querySelector(".arch-stars");
- diamond.addEventListener("click",function() {
-   var on = !archStars.classList.contains("on");
-   archStars.classList.toggle("on",on);
-   window.loveHaptic("stars");
-   diamond.setAttribute("aria-pressed",String(on));
- });
+ // Arch stars are always on.
 
- [garland,diamond].forEach(function(el){
+ [garland].forEach(function(el){
    el.addEventListener("selectstart",function(e){e.preventDefault();});
    el.addEventListener("contextmenu",function(e){e.preventDefault();});
    el.addEventListener("dragstart",function(e){e.preventDefault();});
