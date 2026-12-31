@@ -588,6 +588,19 @@ footer { animation:enter 1.1s ease-out .7s both; }
 }
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 ::selection{background:transparent;}
+
+.counter { cursor:pointer;touch-action:manipulation;isolation:isolate;-webkit-tap-highlight-color:transparent; }
+.counter:focus { outline:none; }
+.counter:focus-visible { outline:2px dashed #777;outline-offset:5px; }
+.days.months-view { display:flex;align-items:center;justify-content:center;font-size:clamp(28px,10vw,50px);line-height:1.2;overflow-wrap:normal; }
+@supports (width:1cqw) {
+ .days.months-view { font-size:clamp(28px,12cqw,50px); }
+}
+@media (min-width:700px) and (min-aspect-ratio:11/10), (min-width:900px) {
+ @supports (width:1cqw) { .days.months-view { font-size:clamp(26px,5.8cqw,52px); } }
+}
+.days-ghost { position:absolute;margin:0;padding:0;pointer-events:none;z-index:1;box-sizing:border-box; }
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 </style>
 </head>
 <body>
@@ -765,7 +778,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 </div>
  </header>
  <p class="label together">мы вместе уже</p>
- <section class="counter" aria-label="Время вместе">
+ <section class="counter" role="button" tabindex="0" aria-label="Время вместе" aria-pressed="false">
    <div class="counter-mark" aria-hidden="true"><svg class="icon " aria-hidden="true" focusable="false" ><use href="#heart"/></svg><svg class="icon main-icon" aria-hidden="true" focusable="false" ><use href="#bat"/></svg><svg class="icon " aria-hidden="true" focusable="false" ><use href="#heart"/></svg></div>
    <p class="days" id="days"></p>
    <div class="divider" aria-hidden="true"><div class="ornament " aria-hidden="true">
@@ -826,6 +839,86 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
         if (element.textContent !== value) element.textContent = value;
       }
 
+      var counterEl = document.querySelector(".counter");
+      var viewKey = "love-counter-view";
+      var yearsForHeight = 0;
+      var monthsView = false;
+      try { monthsView = window.localStorage.getItem(viewKey) === "months"; } catch (e) {}
+      counterEl.setAttribute("aria-pressed", String(monthsView));
+
+      function monthAnchor(n) {
+        var index = 4 + n;
+        var y = 2026 + Math.floor(index / 12);
+        var m = index % 12;
+        var lastDay = new Date(y, m + 1, 0).getDate();
+        return calendarDay(y, m, Math.min(20, lastDay));
+      }
+      function monthsText(now, beforeStart) {
+        if (beforeStart) return daysText(0);
+        var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+        var today = calendarDay(y, m, d);
+        var n = (y - 2026) * 12 + (m - 4);
+        if (today < monthAnchor(n)) n -= 1;
+        n = Math.max(0, n);
+        var rest = Math.round(today - monthAnchor(n));
+        var yCount = Math.floor(n / 12);
+        var mCount = n % 12;
+        var parts = [];
+        if (yCount) parts.push(plural(yCount, "год", "года", "лет"));
+        if (mCount) parts.push(plural(mCount, "месяц", "месяца", "месяцев"));
+        if (rest || !parts.length) parts.push(daysText(rest));
+        return parts.join(" ");
+      }
+
+      var lastFit = "";
+      function fitMonths(force) {
+        if (!monthsView) {
+          dayEl.style.removeProperty("font-size");
+          dayEl.style.removeProperty("white-space");
+          dayEl.style.removeProperty("min-height");
+          dayEl.style.removeProperty("display");
+          dayEl.style.removeProperty("align-items");
+          dayEl.style.removeProperty("justify-content");
+          lastFit = "";
+          return;
+        }
+        var width = Math.max(0, dayEl.clientWidth - 12);
+        var key = dayEl.textContent + "|" + width + "|" + window.innerWidth + "|" + window.innerHeight;
+        if (!force && key === lastFit) return;
+        lastFit = key;
+
+        // Measure the original days view so switching does not change the card height.
+        ["font-size","white-space","min-height"].forEach(function (prop) { dayEl.style.removeProperty(prop); });
+        dayEl.classList.remove("months-view");
+        dayEl.classList.toggle("longer", yearsForHeight >= 1);
+        var daysStyle = getComputedStyle(dayEl);
+        var daysFont = parseFloat(daysStyle.fontSize);
+        var daysHeight = parseFloat(daysStyle.lineHeight);
+        dayEl.classList.remove("longer");
+        dayEl.classList.add("months-view");
+        if (daysHeight > 0) dayEl.style.minHeight = daysHeight + "px";
+
+        dayEl.style.whiteSpace = "nowrap";
+        var size = parseFloat(getComputedStyle(dayEl).fontSize);
+        size = Math.min(size, daysFont);
+        dayEl.style.setProperty("font-size", size + "px");
+        var range = document.createRange();
+        function textWidth() {
+          range.selectNodeContents(dayEl);
+          return range.getBoundingClientRect().width;
+        }
+        var w = textWidth();
+        if (width > 0 && w > width) {
+          size = Math.max(18, Math.floor(size * (width - 1) / w * 10) / 10);
+          dayEl.style.setProperty("font-size", size + "px");
+          while (size > 18 && textWidth() > width) {
+            size -= .5;
+            dayEl.style.setProperty("font-size", size + "px");
+          }
+          if (textWidth() > width) dayEl.style.whiteSpace = "normal";
+        }
+      }
+
       function update() {
         var now = new Date();
         var start = new Date(2026, 4, 20, 0, 0, 0, 0);
@@ -860,8 +953,21 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
           }
         }
 
+        if (monthsView) {
+          displayDays = monthsText(now, beforeStart);
+        }
         setText(dayEl, displayDays);
-        dayEl.classList.toggle("longer", years >= 1);
+        dayEl.classList.toggle("longer", !monthsView && years >= 1);
+        dayEl.classList.toggle("months-view", monthsView);
+        if (yearsForHeight !== years) { yearsForHeight = years; lastFit = ""; }
+        fitMonths();
+        var accessible = "Время вместе: " + displayDays + ", " +
+          plural(hours, "час", "часа", "часов") + " · " +
+          plural(minutes, "минута", "минуты", "минут") + ". " +
+          (monthsView ? "Показать в днях" : "Показать в месяцах и днях");
+        if (counterEl.getAttribute("aria-label") !== accessible) {
+          counterEl.setAttribute("aria-label", accessible);
+        }
         setText(timeEl, plural(hours, "час", "часа", "часов") + " · " +
           plural(minutes, "минута", "минуты", "минут"));
 
@@ -969,6 +1075,59 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
           t = setTimeout(function () { pair.classList.remove("merging"); }, 1500);
         });
       });
+
+      var counterGhost = null;
+      var counterAnimations = [];
+      function toggleCounter() {
+        var oldGhost = counterGhost;
+        var oldOpacity = dayEl.getAnimations ? getComputedStyle(dayEl).opacity : "1";
+        var cs = getComputedStyle(dayEl);
+        var ghost = document.createElement("p");
+        ghost.className = "days-ghost";
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.textContent = dayEl.textContent;
+        ghost.style.left = dayEl.offsetLeft + "px";
+        ghost.style.top = dayEl.offsetTop + "px";
+        ghost.style.width = dayEl.offsetWidth + "px";
+        ghost.style.height = dayEl.offsetHeight + "px";
+        ["fontFamily","fontSize","fontWeight","fontStyle","lineHeight","letterSpacing","color","textAlign","whiteSpace","fontVariantNumeric","display","alignItems","justifyContent"].forEach(function (prop) {
+          ghost.style[prop] = cs[prop];
+        });
+
+        counterAnimations.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+        counterAnimations = [];
+        if (oldGhost) oldGhost.remove();
+        counterGhost = null;
+
+        monthsView = !monthsView;
+        counterEl.setAttribute("aria-pressed", String(monthsView));
+        try { window.localStorage.setItem(viewKey, monthsView ? "months" : "days"); } catch (e) {}
+        update();
+        if (typeof window.loveHaptic === "function") window.loveHaptic("counter");
+
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce || !dayEl.animate) return;
+        counterEl.appendChild(ghost);
+        counterGhost = ghost;
+        var out = ghost.animate([{opacity:oldOpacity},{opacity:0}], {duration:450,easing:"ease-in-out",fill:"forwards"});
+        var into = dayEl.animate([{opacity:0},{opacity:1}], {duration:450,easing:"ease-in-out"});
+        counterAnimations = [out,into];
+        out.onfinish = function () {
+          ghost.remove();
+          if (counterGhost === ghost) counterGhost = null;
+        };
+      }
+      counterEl.addEventListener("click", toggleCounter);
+      counterEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          if (!e.repeat) counterEl.click();
+        }
+      });
+      window.addEventListener("resize", function () { fitMonths(true); });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { fitMonths(true); });
+      }
 
       var timer;
       function refresh() {
@@ -1133,7 +1292,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
  };
 
  if(useSwitch){
-   [".pet-hit",".pair-hit",".garland",".diamond-hit"].forEach(function(sel){
+   [".pet-hit",".pair-hit",".garland",".diamond-hit",".counter"].forEach(function(sel){
      Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){
        var label=document.createElement("label");
        label.className="haptic-label";
