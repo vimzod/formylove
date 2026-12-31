@@ -619,6 +619,54 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 @media (prefers-reduced-motion:reduce) {
  .divider .dv-beat,.divider .dv-heart,.divider .dv-bat,.divider .dv-halo,.divider .dv-glow { animation:none !important; }
 }
+
+/* New Year mode */
+.newyear-banner {
+ position:relative;display:block;
+ margin:5px 0 0;padding:9px 16px 8px;
+ background:linear-gradient(100deg,#171717,#292929 50%,#171717);
+ border:1px solid #aaa;border-bottom:0;color:#fff;
+ font-family:Georgia,"Times New Roman","Liberation Serif",serif;
+ font-size:clamp(16px,4.6vw,21px);line-height:1.3;text-align:center;
+ animation:newyearIn 1.4s ease-out .25s both;
+ min-width:0;
+}
+.newyear-banner::before { content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.22);pointer-events:none; }
+.newyear-text { position:relative;display:inline;font-style:italic;min-width:0;max-width:100%;text-wrap:balance; }
+.newyear-hearts { white-space:nowrap;display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:middle;font-style:normal;font-size:14px;line-height:1; }
+.newyear-hearts svg { width:32px;height:18px;display:block;transform:none; }
+
+.newyear-accent { display:inline-block;vertical-align:middle;width:15px;height:15px;margin:0 5px 2px;color:#eee; flex:none; }
+@keyframes newyearIn { from{opacity:0} to{opacity:1} }
+
+.snow { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:49;contain:strict;animation:newyearIn 1.6s ease-out both; }
+.snow-flake { position:absolute;left:var(--x);top:0;width:var(--s);height:var(--s);opacity:var(--o);will-change:transform;animation:snowFall var(--d) linear var(--delay) infinite;pointer-events:none; }
+.snow-sway { display:block;width:100%;height:100%;will-change:transform;animation:snowSway var(--sd) ease-in-out var(--delay) infinite alternate; }
+.snow-sway svg { display:block;width:100%;height:100%;overflow:visible; }
+.snow-dot.light { border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(255,255,255,.9) 52%,rgba(180,180,180,.55) 68%,rgba(120,120,120,0) 74%);box-sizing:border-box; }
+.snow-dot.dark { border-radius:50%;background:#151515;border:1.2px solid #f5f5f5;box-shadow:0 0 0 .6px rgba(0,0,0,.25); }
+@keyframes snowFall { from{transform:translate3d(0,-30px,0)} to{transform:translate3d(0,calc(100vh + 30px),0)} }
+@supports (height:100lvh) {
+ @keyframes snowFall { from{transform:translate3d(0,-30px,0)} to{transform:translate3d(0,calc(100lvh + 30px),0)} }
+}
+@keyframes snowSway { from{transform:translate3d(calc(var(--w) * -1),0,0)} to{transform:translate3d(var(--w),0,0)} }
+@media (max-width:359px) {
+ .newyear-banner { padding:9px 16px;font-size:15px; }
+ .newyear-accent { margin:0 2px 2px; }
+ .newyear-hearts { font-size:12px;margin-left:4px; }
+ .newyear-hearts svg { width:27px;height:16px; }
+ .newyear-accent { width:14px;height:14px; }
+}
+@media (min-width:700px) and (min-aspect-ratio:11/10), (min-width:820px) {
+ .newyear-banner { font-size:22px;padding:12px 18px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .snow,.newyear-banner,.snow-flake,.snow-sway { animation:none !important; }
+ .snow-flake:nth-child(n+9) { display:none; }
+ .snow-flake { top:var(--static);transform:none; }
+}
+@media print { .snow { display:none !important; } }
+
 </style>
 </head>
 <body>
@@ -1331,6 +1379,161 @@ document.addEventListener("selectstart",function(e){e.preventDefault();});
 document.addEventListener("dragstart",function(e){e.preventDefault();});
 document.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("selectionchange",function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed)s.removeAllRanges();});
+</script>
+<script>
+(function () {
+ "use strict";
+ var NS="http://www.w3.org/2000/svg";
+ var preview=/[?&]snow=1(?:&|$)/.test(location.search);
+ var ordUnits=["","первым","вторым","третьим","четвёртым","пятым","шестым","седьмым","восьмым","девятым","десятым","одиннадцатым","двенадцатым","тринадцатым","четырнадцатым","пятнадцатым","шестнадцатым","семнадцатым","восемнадцатым","девятнадцатым"];
+ var ordTens=["","","двадцатым","тридцатым","сороковым","пятидесятым","шестидесятым","семидесятым","восьмидесятым","девяностым"];
+ var cardTens=["","","двадцать","тридцать","сорок","пятьдесят","шестьдесят","семьдесят","восемьдесят","девяносто"];
+ function ordinalWord(n){
+   if(n<1)return "";
+   if(n<20)return ordUnits[n];
+   if(n<100){var t=Math.floor(n/10),u=n%10;return u?cardTens[t]+" "+ordUnits[u]:ordTens[t];}
+   return n+"-м";
+ }
+ var snow=null,banner=null,currentKey="";
+ var motion=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+
+ function crystal(dark) {
+   var svg=document.createElementNS(NS,"svg");
+   svg.setAttribute("viewBox","-12 -12 24 24");
+   svg.setAttribute("aria-hidden","true");
+   svg.setAttribute("focusable","false");
+   var d="";
+   function pt(x,y,a) {
+     var c=Math.cos(a),s=Math.sin(a);
+     return (x*c-y*s).toFixed(2)+" "+(x*s+y*c).toFixed(2);
+   }
+   for(var i=0;i<6;i++) {
+     var a=i*Math.PI/3-Math.PI/2;
+     d+="M0 0L"+pt(9.5,0,a);
+     d+="M"+pt(5.3,0,a)+"L"+pt(7.5,-2.5,a);
+     d+="M"+pt(5.3,0,a)+"L"+pt(7.5,2.5,a);
+   }
+   function stroke(color,width) {
+     var p=document.createElementNS(NS,"path");
+     p.setAttribute("d",d);
+     p.setAttribute("fill","none");
+     p.setAttribute("stroke",color);
+     p.setAttribute("stroke-width",String(width));
+     p.setAttribute("stroke-linecap","round");
+     p.setAttribute("stroke-linejoin","round");
+     svg.appendChild(p);
+   }
+   if(dark){stroke("#f5f5f5",3.1);stroke("#141414",1.35);}
+   else{stroke("#777",2.5);stroke("#fff",1.35);}
+   return svg;
+ }
+ function rand(a,b){return a+Math.random()*(b-a);}
+ function makeSnow() {
+   snow=document.createElement("div");
+   snow.className="snow";
+   snow.setAttribute("aria-hidden","true");
+   var reduced=motion&&motion.matches;
+   var count=reduced?8:(window.innerWidth<700?28:36);
+   var frag=document.createDocumentFragment();
+   for(var i=0;i<count;i++) {
+     var dark=i%3===1;
+     var isCrystal=true;
+     var f=document.createElement("div");
+     f.className="snow-flake";
+     var inner=document.createElement("span");
+     inner.className="snow-sway";
+     var size=rand(9,18);
+     var duration=rand(11,21);
+     f.style.setProperty("--x",(((i+rand(.1,.9))/count)*100).toFixed(2)+"%");
+     f.style.setProperty("--s",size.toFixed(1)+"px");
+     f.style.setProperty("--o",rand(.72,.96).toFixed(2));
+     f.style.setProperty("--d",duration.toFixed(2)+"s");
+     f.style.setProperty("--delay",(-rand(0,duration)).toFixed(2)+"s");
+     f.style.setProperty("--sd",rand(3.5,6.5).toFixed(2)+"s");
+     f.style.setProperty("--w",rand(6,18).toFixed(1)+"px");
+     f.style.setProperty("--static",Math.round(8+((i*37)%84))+"%");
+     if(isCrystal)inner.appendChild(crystal(dark));
+     else{
+       var dot=document.createElement("span");
+       dot.className="snow-dot "+(dark?"dark":"light");
+       dot.style.display="block";dot.style.width="100%";dot.style.height="100%";
+       inner.appendChild(dot);
+     }
+     f.appendChild(inner);
+     frag.appendChild(f);
+   }
+   snow.appendChild(frag);
+   document.body.appendChild(snow);
+ }
+ function makeBanner(count) {
+   banner=document.createElement("div");
+   banner.className="newyear-banner";
+   banner.setAttribute("role","note");
+   var accent=crystal(false);
+   // Use a single clean light crystal on the dark banner.
+   if(accent.firstChild)accent.removeChild(accent.firstChild);
+   accent.setAttribute("class","newyear-accent");
+   var text=document.createElement("span");
+   text.className="newyear-text";
+   text.appendChild(document.createTextNode(count>=1?
+     "С нашим "+ordinalWord(count)+" Новым годом":"С Новым годом, любимая"));
+   var hearts=document.createElement("span");
+   hearts.className="newyear-hearts";
+   hearts.setAttribute("aria-hidden","true");
+   var pair=document.createElementNS(NS,"svg");
+   pair.setAttribute("viewBox","-14 -15 52 29");
+   pair.setAttribute("width","34");
+   pair.setAttribute("height","19");
+   pair.setAttribute("aria-hidden","true");
+   ["#080808","#ffffff"].forEach(function(color,i) {
+     var g=document.createElementNS(NS,"g");
+     g.setAttribute("transform","translate("+(i*24)+" 0) scale(.95)");
+     var path=document.createElementNS(NS,"path");
+     path.setAttribute("d","M0 10 C-3 6 -11 1 -11 -5 C-11 -12 -3 -13 0 -7 C3 -13 11 -12 11 -5 C11 1 3 6 0 10Z");
+     path.setAttribute("fill",color);
+     path.setAttribute("stroke","#fff");
+     path.setAttribute("stroke-width","1.6");
+     path.setAttribute("stroke-linejoin","round");
+     g.appendChild(path);pair.appendChild(g);
+   });
+   hearts.appendChild(pair);
+   text.appendChild(hearts);
+   banner.appendChild(accent);
+   banner.appendChild(text);
+   var card=document.querySelector(".card");
+   card.parentNode.insertBefore(banner,card);
+ }
+ function sync() {
+   var now=new Date();
+   var m=now.getMonth(),d=now.getDate(),year=now.getFullYear();
+   var eve=m===11&&d===31;
+   var first=m===0&&d===1;
+   if(!eve&&!first&&!preview) {
+     if(snow){snow.remove();snow=null;}
+     if(banner){banner.remove();banner=null;}
+     currentKey="";
+     return;
+   }
+   var celebrated=eve?year+1:first?year:(m===0?year:year+1);
+   var count=celebrated-2026;
+   var key=String(count);
+   if(banner&&key!==currentKey){banner.remove();banner=null;}
+   if(!banner)makeBanner(count);
+   if(!snow)makeSnow();
+   currentKey=key;
+ }
+ sync();
+ setInterval(sync,1000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+ window.addEventListener("pageshow",sync);
+ if(motion) {
+   var changed=function(){
+     if(snow){snow.remove();snow=null;makeSnow();}
+   };
+   if(motion.addEventListener)motion.addEventListener("change",changed);
+   else if(motion.addListener)motion.addListener(changed);
+ }
+})();
 </script>
 </body>
 </html>
